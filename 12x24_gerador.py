@@ -3,7 +3,6 @@ import matplotlib.pyplot as plt
 import matplotlib.cm as cm
 import numpy as np
 import sys
-# NOVAS IMPORTAÇÕES PARA AUTOCORRELAÇÃO
 from statsmodels.graphics.tsaplots import plot_acf
 import statsmodels.api as sm
 
@@ -36,10 +35,6 @@ def carregar_dados(caminho_arquivo: str) -> pd.DataFrame:
     except FileNotFoundError:
         print(f"Erro: O arquivo '{caminho_arquivo}' não foi encontrado.", file=sys.stderr)
         sys.exit(1)
-    except ValueError as e:
-        print(f"Erro de processamento de dados: {e}", file=sys.stderr)
-        sys.exit(1)
-
 def preparar_dados(df: pd.DataFrame, data_inicio: str, data_fim: str, coluna_valor: str) -> pd.DataFrame:
     """Prepara os dados para o cálculo do perfil médio anual."""
     print(f"\nFiltrando dados no período de 1 ano: de {data_inicio} a {data_fim}...")
@@ -83,7 +78,7 @@ def salvar_resultados(media_horaria: pd.DataFrame, caminho_saida: str):
     except Exception as e:
         print(f"\nErro ao salvar o arquivo: {e}", file=sys.stderr)
 
-# --- FUNÇÕES DE AUTOCORRELAÇÃO ---
+# --- NOVAS FUNÇÕES DE AUTOCORRELAÇÃO ---
 
 def plotar_autocorrelacao_periodo(df: pd.DataFrame, coluna_valor: str, data_inicio: str, data_fim: str):
     """
@@ -101,7 +96,7 @@ def plotar_autocorrelacao_periodo(df: pd.DataFrame, coluna_valor: str, data_inic
 
     # Plota a autocorrelação
     fig, ax = plt.subplots(figsize=(12, 6))
-    plot_acf(serie_temporal, ax=ax, lags=min(72, len(serie_temporal) - 1), title=f"Autocorrelação (ACF) de {coluna_valor.replace('_', ' ').title()}\nPeríodo: {data_inicio} a {data_fim}")
+    plot_acf(serie_temporal, ax=ax, lags=72, title=f"Autocorrelação (ACF) de {coluna_valor.replace('_', ' ').title()}\nPeríodo: {data_inicio} a {data_fim}")
     ax.set_xlabel("Lags (horas)")
     ax.set_ylabel("Autocorrelação")
     ax.grid(True)
@@ -132,60 +127,26 @@ def plotar_autocorrelacao_perfil_mensal(media_horaria_df: pd.DataFrame, mes_dese
     plt.tight_layout()
     plt.show()
 
-# --- NOVA FUNÇÃO DE ANÁLISE TEMPORAL (3 DIAS) ---
-
-def plotar_serie_temporal_periodo(df: pd.DataFrame, coluna_valor: str, data_inicio: str, data_fim: str):
-    """
-    Plota a série temporal bruta para um intervalo de datas específico
-    para visualizar a evolução dos dados.
-    """
-    print(f"\n--- Analisando Série Temporal Bruta para o período de {data_inicio} a {data_fim} ---")
-
-    # Filtra os dados para o período desejado
-    serie_temporal = df.loc[data_inicio:data_fim, coluna_valor].copy()
-
-    if serie_temporal.empty:
-        print(f"Aviso: Nenhum dado encontrado no período de {data_inicio} a {data_fim} para a análise temporal.")
-        return
-
-    plt.style.use('seaborn-v0_8-whitegrid')
-    fig, ax = plt.subplots(figsize=(14, 6))
-    
-    serie_temporal.plot(ax=ax, linewidth=1.5, color='darkblue', marker='o', markersize=3, linestyle='-')
-    
-    ax.set_xlabel("Data e Hora", fontsize=12)
-    ax.set_ylabel(f"{coluna_valor.replace('_', ' ').title()} (m/s)", fontsize=12)
-    ax.set_title(f"Série Temporal de {coluna_valor.replace('_', ' ').title()}\nPeríodo: {data_inicio} a {data_fim}", 
-                 fontsize=16, weight='bold')
-    
-    # Formatação do eixo X para melhor visualização em curtos períodos
-    ax.xaxis.set_major_formatter(plt.matplotlib.dates.DateFormatter('%d/%m %Hh'))
-    ax.tick_params(axis='x', rotation=45)
-    
-    ax.grid(True, which='both', linestyle='--', linewidth=0.5)
-    plt.tight_layout()
-    plt.show()
 
 def main():
     """Função principal para orquestrar todas as análises."""
     # --- 1. CONFIGURAÇÕES GERAIS ---
-    caminho_arquivo = r"Pratica\Parqueturbina\DadosPorHora\TMELRA.parquet"
+    caminho_arquivo = r"E:/INICIAÇÃO/Pratica/Parqueturbina/DadosPorHora/TMELRA.parquet"
     # ATENÇÃO: Verifique o nome exato da coluna com os dados de vento
     coluna_dados_vento = 'WIND_SPD_03' 
     
     # --- 2. CONFIGURAÇÃO PARA ANÁLISE DO PERFIL ANUAL ---
     # Defina a data de início para a análise de 1 ano
-    data_inicio_perfil_anual = "2019-01-01" # Ajustado para ter o formato completo (YYYY-MM-DD)
+    data_inicio_perfil_anual = "2019-01-1"
 
     # --- 3. CARREGAMENTO DOS DADOS ---
     df_inicial = carregar_dados(caminho_arquivo)
 
     # --- 4. ANÁLISE DE PERFIL MÉDIO ANUAL ---
     data_inicio_dt = pd.to_datetime(data_inicio_perfil_anual)
-    # Calcula a data de fim como um dia antes do início do ano seguinte
-    data_fim_dt = data_inicio_dt + pd.DateOffset(years=1) - pd.Timedelta(hours=1) 
-    data_fim_str = data_fim_dt.strftime('%Y-%m-%d %H:%M:%S') # Formato mais preciso
-    caminho_saida = rf"D:\INICIAÇÃO\Tabelapt2\Media_Anual_{coluna_dados_vento}_{data_inicio_perfil_anual}.csv"
+    data_fim_dt = data_inicio_dt + pd.DateOffset(years=1) - pd.Timedelta(days=1)
+    data_fim_str = data_fim_dt.strftime('%Y-%m-%d')
+    caminho_saida = rf"E:\INICIAÇÃO\Tabelapt2\Media_Anual_{coluna_dados_vento}_{data_inicio_perfil_anual}.csv"
     
     df_processado = preparar_dados(df_inicial, data_inicio_perfil_anual, data_fim_str, coluna_dados_vento)
     media_horaria = calcular_media_horaria(df_processado, coluna_dados_vento)
@@ -196,12 +157,14 @@ def main():
     plotar_media_horaria(media_horaria, coluna_dados_vento)
     salvar_resultados(media_horaria, caminho_saida)
     
-    # --- 5. ANÁLISE DE AUTOCORRELAÇÃO E TEMPORAL ---
+    # --- 5. ANÁLISE DE AUTOCORRELAÇÃO ---
+    # Altere as datas e o mês abaixo para fazer suas análises
     print("\n" + "="*50)
-    print("INICIANDO ANÁLISES DE AUTOCORRELAÇÃO E TEMPORAL")
+    print("INICIANDO ANÁLISES DE AUTOCORRELAÇÃO")
     print("="*50)
 
     # Exemplo 1: Autocorrelação de uma semana específica (série bruta)
+    # Você pode alterar estas datas para qualquer período de interesse
     plotar_autocorrelacao_periodo(
         df=df_inicial,
         coluna_valor=coluna_dados_vento,
@@ -210,6 +173,8 @@ def main():
     )
 
     # Exemplo 2: Autocorrelação do perfil médio ("dia típico") de Janeiro
+    # O `media_horaria` já foi calculado na seção 4.
+    # Você pode trocar 'Jan' por qualquer outro mês ('Fev', 'Mar', etc.)
     plotar_autocorrelacao_perfil_mensal(
         media_horaria_df=media_horaria,
         mes_desejado='Jan'
@@ -220,20 +185,6 @@ def main():
         media_horaria_df=media_horaria,
         mes_desejado='Jul'
     )
-    
-    # --- NOVO: ANÁLISE TEMPORAL DE 3 DIAS ---
-    data_inicio_3dias = "2023-07-10"
-    # Calcula a data de fim para 3 dias (do início do dia 10 ao final do dia 12)
-    data_fim_3dias_dt = pd.to_datetime(data_inicio_3dias) + pd.Timedelta(days=3) - pd.Timedelta(hours=1)
-    data_fim_3dias_str = data_fim_3dias_dt.strftime('%Y-%m-%d %H:%M:%S')
-    
-    plotar_serie_temporal_periodo(
-        df=df_inicial,
-        coluna_valor=coluna_dados_vento,
-        data_inicio=data_inicio_3dias,
-        data_fim=data_fim_3dias_str
-    )
-
 
 if __name__ == "__main__":
     main()

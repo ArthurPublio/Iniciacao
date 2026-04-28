@@ -14,8 +14,8 @@ COLUNA_DATA_TME = 'TIMESTAMP_LOCAL' # Nome da coluna de data no arquivo TME
 # -----------------------------------
 
 # 1. CARREGAR DADOS (Assumindo que esta parte funciona)
-file1 = pd.read_parquet(r"D:\INICIAÇÃO\Pratica\Parqueturbina\DadosPorHora\TMELRA.parquet")
-file2 = pd.read_parquet(r"D:\INICIAÇÃO\Pratica\Dados eras5\ErasProximo.parquet")
+file1 = pd.read_parquet(r"E:\INICIAÇÃO\Pratica\Parqueturbina\DadosPorHora\TMELRA.parquet")
+file2 = pd.read_parquet(r"E:\INICIAÇÃO\Pratica\Dados eras5\ErasProximo.parquet")
 
 # 2. PRÉ-PROCESSAMENTO: CONVERTER DATAS
 # É crucial que as colunas de data/hora sejam do tipo datetime para fazer o filtro.
@@ -41,7 +41,7 @@ dados_eras_plot = dados_eras_plot.rename(columns={COLUNA_DATA_ERAS: 'Data'})
 plt.figure(figsize=(15, 7))
 
 # Plot da primeira variável
-plt.plot(dados_tme_plot['Data'], dados_tme_plot[VARIAVEL_TME], 
+plt.plot(dados_tme_plot['Data'], dados_tme_plot[VARIAVEL_ERAS5], 
          label=f'TMELRA ({VARIAVEL_TME})', linewidth=2, markersize=3, linestyle='--')
 
 # Plot da segunda variável

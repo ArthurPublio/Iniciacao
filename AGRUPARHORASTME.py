@@ -46,7 +46,7 @@ def calcular_media_horaria_e_sobrescrever(caminho_arquivo):
     return None
 
 # --- Exemplo de uso ---
-caminho_do_arquivo = 'D:/INICIAÇÃO/Pratica/Parqueturbina/DadosPorHora/TMELRA.parquet'
+caminho_do_arquivo = 'E:\INICIAÇÃO\Pratica\Parqueturbina\DadosPorHora-Copia\TMELRA.parquet'
 
 df_media_final = calcular_media_horaria_e_sobrescrever(caminho_do_arquivo)
 
